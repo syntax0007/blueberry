@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE ELITE SELF-LEARNING CURRICULUM // CYBERPUNK EDITION</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* Custom theme variables for pink & violet cyberpunk pixel aesthetic */
+        :root {
+            --bg-dark: #0d0415;
+            --bg-panel: rgba(26, 9, 43, 0.86);
+            --neon-pink: #ff2a85;
+            --hot-pink: #ff71ce;
+            --neon-violet: #b967ff;
+            --deep-violet: #4a1575;
+            --cyber-cyan: #05ffa1;
+            --text-main: #f8e8ff;
+            --text-muted: #c8a2e0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Space Mono', monospace;
+            line-height: 1.65;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Full-viewport animated synthwave grid and pixel particle canvas */
+        #cyber-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            display: block;
+        }
+
+        /* Subtle CRT scanline overlay */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%,
+                rgba(0, 0, 0, 0.24) 50%
+            ), linear-gradient(
+                90deg,
+                rgba(255, 42, 133, 0.035),
+                rgba(185, 103, 255, 0.025),
+                rgba(255, 113, 206, 0.035)
+            );
+            background-size: 100% 3px, 6px 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        h1, h2, h3, .pixel-font {
+            font-family: 'Press Start 2P', cursive;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Sticky HUD bar for XP & rank progression */
+        .hud-bar {
+            position: sticky;
+            top: 14px;
+            z-index: 100;
+            background: rgba(18, 5, 31, 0.92);
+            border: 3px solid var(--neon-pink);
+            box-shadow: 0 0 16px rgba(255, 42, 133, 0.65), inset 0 0 10px rgba(255, 42, 133, 0.35);
+            backdrop-filter: blur(8px);
+        }
+
+        .xp-bar-bg {
+            width: 100%;
+            height: 16px;
+            background: #140524;
+            border: 2px solid var(--neon-violet);
+            padding: 2px;
+        }
+
+        .xp-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--neon-violet), var(--neon-pink), var(--hot-pink));
+            box-shadow: 0 0 12px var(--neon-pink);
+            transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Hero card */
+        .hero {
+            background: var(--bg-panel);
+            border: 4px solid var(--neon-violet);
+            box-shadow:
+                0 0 25px rgba(185, 103, 255, 0.5),
+                inset 0 0 20px rgba(255, 42, 133, 0.25);
+            position: relative;
+        }
+
+        .hero::before, .hero::after {
+            content: "✦";
+            position: absolute;
+            font-size: 1.4rem;
+            color: var(--hot-pink);
+            text-shadow: 0 0 10px var(--neon-pink);
+            animation: pulseSparkle 2s infinite alternate;
+        }
+
+        .hero::before { top: 12px; left: 14px; }
+        .hero::after { bottom: 12px; right: 14px; }
+
+        .hero-title {
+            font-size: clamp(1.1rem, 3.4vw, 1.85rem);
+            line-height: 1.5;
+            background: linear-gradient(to right, #ff71ce, #b967ff, #ff2a85);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px rgba(255, 42, 133, 0.6));
+        }
+
+        /* Quest cards */
+        .quest-card {
+            background: var(--bg-panel);
+            border: 3px solid var(--neon-violet);
+            box-shadow: 6px 6px 0px var(--deep-violet), 0 0 15px rgba(185, 103, 255, 0.25);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .quest-card:hover {
+            transform: translate(-2px, -2px);
+            border-color: var(--neon-pink);
+            box-shadow: 8px 8px 0px var(--neon-pink), 0 0 24px rgba(255, 42, 133, 0.45);
+        }
+
+        .quest-card.completed {
+            border-color: var(--cyber-cyan);
+            box-shadow: 6px 6px 0px rgba(5, 255, 161, 0.35), 0 0 16px rgba(5, 255, 161, 0.2);
+        }
+
+        .quest-check-btn {
+            background: transparent;
+            border: 2px solid var(--neon-pink);
+            color: var(--hot-pink);
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.65rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 3px 3px 0px var(--neon-pink);
+            white-space: nowrap;
+        }
+
+        .quest-check-btn:hover {
+            background: var(--neon-pink);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .quest-card.completed .quest-check-btn {
+            background: var(--cyber-cyan);
+            border-color: var(--cyber-cyan);
+            color: var(--bg-dark);
+            box-shadow: 3px 3px 0px #028a57;
+        }
+
+        .cyber-pill {
+            background: rgba(74, 21, 117, 0.48);
+            border: 1px solid var(--neon-pink);
+            color: var(--text-main);
+        }
+
+        .cyber-pill span {
+            color: var(--hot-pink);
+            font-weight: 700;
+        }
+
+        .warning-box {
+            background: rgba(255, 42, 133, 0.14);
+            border-left: 4px solid var(--neon-pink);
+            color: #ffd6e9;
+        }
+
+        .resource-link {
+            color: var(--neon-violet);
+            border-bottom: 1px dashed var(--neon-violet);
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .resource-link:hover {
+            color: var(--hot-pink);
+            border-color: var(--hot-pink);
+        }
+
+        /* Elite learning loop steps */
+        .loop-step {
+            background: var(--bg-panel);
+            border: 2px solid var(--hot-pink);
+            box-shadow: 4px 4px 0px var(--deep-violet);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .loop-step:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px var(--neon-pink);
+        }
+
+        .step-num {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.7rem;
+            color: var(--bg-dark);
+            background: var(--hot-pink);
+        }
+
+        /* Mastery metrics table */
+        .cyber-table-wrap {
+            border: 3px solid var(--neon-pink);
+            box-shadow: 0 0 20px rgba(255, 42, 133, 0.3);
+            background: var(--bg-panel);
+        }
+
+        th {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.68rem;
+            background: linear-gradient(90deg, var(--deep-violet), #7a1c68);
+            color: #ffffff;
+            border-bottom: 3px solid var(--neon-pink);
+        }
+
+        td {
+            border-bottom: 1px solid rgba(185, 103, 255, 0.25);
+        }
+
+        td:first-child {
+            color: var(--hot-pink);
+            font-weight: 700;
+        }
+
+        tr:hover td {
+            background: rgba(255, 42, 133, 0.09);
+        }
+
+        /* Final recommendation box */
+        .boss-box {
+            background: linear-gradient(135deg, rgba(42, 10, 68, 0.95), rgba(82, 14, 72, 0.92));
+            border: 4px solid var(--neon-pink);
+            box-shadow: 0 0 30px rgba(255, 42, 133, 0.5);
+        }
+
+        .roadmap-list li {
+            background: rgba(13, 4, 21, 0.78);
+            border: 2px solid var(--neon-violet);
+        }
+
+        .roadmap-list li span {
+            font-family: 'Press Start 2P', cursive;
+            color: var(--hot-pink);
+            font-size: 0.75rem;
+        }
+
+        .mantra {
+            font-family: 'Press Start 2P', cursive;
+            font-size: clamp(0.68rem, 2vw, 0.85rem);
+            line-height: 1.85;
+            color: var(--hot-pink);
+            text-shadow: 0 0 12px var(--neon-pink);
+        }
+
+        @keyframes pulseSparkle {
+            from { opacity: 0.55; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1.18); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated synthwave neon grid & floating pixels -->
+    <canvas id="cyber-canvas" aria-hidden="true"></canvas>
+    <div class="scanlines" aria-hidden="true"></div>
+
+    <div class="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-24">
+        <!-- Sticky Top HUD -->
+        <header class="hud-bar p-4 sm:px-6 mb-9 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="pixel-font text-xs leading-relaxed text-[#ff71ce]" style="text-shadow: 0 0 8px #ff2a85;">
+                💜 PLAYER: FUTURE MASTER // NO GURUS ALLOWED
+            </div>
+            <div class="w-full sm:max-w-sm">
+                <div class="flex justify-between items-center text-xs mb-1.5 text-[#b967ff] font-bold">
+                    <span id="rank-text">RANK: ROOKIE SCHOLAR</span>
+                    <span id="xp-text">0 / 400 XP</span>
+                </div>
+                <div class="xp-bar-bg">
+                    <div class="xp-bar-fill" id="xp-bar"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero text-center p-6 sm:p-10 mb-10">
+            <div class="inline-block pixel-font text-[10px] sm:text-xs bg-[#ff2a85] text-white px-3 py-2 mb-5" style="box-shadow: 4px 4px 0px #4a1575;">
+                🚫 NO PERSONALITY CULTS • NO FAKE 10X HACKS
+            </div>
+            <h1 class="hero-title mb-5">THE ELITE SELF-LEARNING CURRICULUM</h1>
+            <p class="text-sm sm:text-base text-[#c8a2e0] max-w-3xl mx-auto">
+                Kung gusto mong maging <strong class="text-white">LeBron James</strong> ng self-learning at AI-assisted learning, hindi influencer ang kailangan mo. Ito ang solid foundation mula sa <strong class="text-[#ff71ce]">actual learning science</strong>, <strong class="text-[#b967ff]">cognitive psychology</strong>, at <strong class="text-white">practical execution</strong>.
+            </p>
+        </section>
+
+        <!-- Section 1: Main Quests -->
+        <div class="flex items-center gap-3 mt-11 mb-6">
+            <h2 class="pixel-font text-sm sm:text-lg text-[#ff71ce]" style="text-shadow: 0 0 10px #ff2a85;">
+                👾 MAIN QUESTS: THE FOUNDATION
+            </h2>
+            <div class="flex-grow h-[3px]" style="background: linear-gradient(90deg, #ff2a85, transparent);"></div>
+        </div>
+
+        <!-- Quest 1 -->
+        <article class="quest-card p-5 sm:p-6 mb-6" id="quest-1">
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
+                <div>
+                    <span class="inline-block pixel-font text-[10px] bg-[#b967ff] text-[#0d0415] font-bold px-2.5 py-1 mb-2">
+                        STAGE 01 • UNAHIN MO ITO (+100 XP)
+                    </span>
+                    <h3 class="pixel-font text-sm sm:text-base text-white leading-relaxed" style="text-shadow: 0 0 8px #b967ff;">
+                        The Science of Learning
+                    </h3>
+                    <div class="text-xs sm:text-sm text-[#ff71ce] italic mt-1">
+                        Paper: "Teaching the Science of Learning" (2018) — Yana Weinstein, Christopher Madan, Megan Sumeracki
+                    </div>
+                </div>
+                <button type="button" class="quest-check-btn px-3.5 py-2.5 self-start" onclick="toggleQuest('quest-1')">
+                    [ ] COMPLETE
+                </button>
+            </div>
+            <p class="text-sm text-[#f8e8ff] mb-3">
+                Open-access tutorial review na naglalaman ng <strong class="text-[#ff71ce]">anim na research-supported learning strategies</strong>. Hindi lang definitions—pag-aralan mo kung paano i-implement sa actual studying:
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 my-4">
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>01</span> Spaced Practice</div>
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>02</span> Interleaving</div>
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>03</span> Retrieval Practice</div>
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>04</span> Elaboration</div>
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>05</span> Concrete Examples</div>
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>06</span> Dual Coding</div>
+            </div>
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5943666/" target="_blank" rel="noopener noreferrer" class="resource-link inline-block text-xs sm:text-sm mt-1">
+                ⚡ Read Open-Access Paper (PMC) →
+            </a>
+        </article>
+
+        <!-- Quest 2 -->
+        <article class="quest-card p-5 sm:p-6 mb-6" id="quest-2">
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
+                <div>
+                    <span class="inline-block pixel-font text-[10px] bg-[#b967ff] text-[#0d0415] font-bold px-2.5 py-1 mb-2">
+                        STAGE 02 • MEMORY & RETENTION (+100 XP)
+                    </span>
+                    <h3 class="pixel-font text-sm sm:text-base text-white leading-relaxed" style="text-shadow: 0 0 8px #b967ff;">
+                        The Science of Memory and Retention
+                    </h3>
+                    <div class="text-xs sm:text-sm text-[#ff71ce] italic mt-1">
+                        Paper: "The Science of Effective Learning with Spacing and Retrieval Practice" (2022) — Shana Carpenter, Steven Pan, Andrew Butler
+                    </div>
+                </div>
+                <button type="button" class="quest-check-btn px-3.5 py-2.5 self-start" onclick="toggleQuest('quest-2')">
+                    [ ] COMPLETE
+                </button>
+            </div>
+            <p class="text-sm text-[#f8e8ff] mb-3">
+                Dito mo palalalimin ang understanding mo para malaman kung <strong class="text-[#ff71ce]">talagang natutunan mo ang isang bagay</strong> at hindi lang illusion of competence:
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 my-4">
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>✦</span> Long-Term Retention</div>
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>✦</span> Retrieval Practice</div>
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>✦</span> Spaced Learning</div>
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>✦</span> Metacognition</div>
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>✦</span> Self-Monitoring</div>
+            </div>
+            <a href="https://www.nature.com/articles/s44159-022-00089-1" target="_blank" rel="noopener noreferrer" class="resource-link inline-block text-xs sm:text-sm mt-1">
+                ⚡ Read Research Review (Nature Reviews) →
+            </a>
+        </article>
+
+        <!-- Quest 3 -->
+        <article class="quest-card p-5 sm:p-6 mb-6" id="quest-3">
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
+                <div>
+                    <span class="inline-block pixel-font text-[10px] bg-[#b967ff] text-[#0d0415] font-bold px-2.5 py-1 mb-2">
+                        STAGE 03 • PRACTICAL SYSTEM (+100 XP)
+                    </span>
+                    <h3 class="pixel-font text-sm sm:text-base text-white leading-relaxed" style="text-shadow: 0 0 8px #b967ff;">
+                        The Study Cycle
+                    </h3>
+                    <div class="text-xs sm:text-sm text-[#ff71ce] italic mt-1">
+                        Framework by Saundra McGuire ("Teach Yourself How to Learn")
+                    </div>
+                </div>
+                <button type="button" class="quest-check-btn px-3.5 py-2.5 self-start" onclick="toggleQuest('quest-3')">
+                    [ ] COMPLETE
+                </button>
+            </div>
+            <p class="text-sm text-[#f8e8ff] mb-3">
+                Isang repeatable daily process para hindi ka na basta uupo at magbabasa nang walang malinaw na objective:
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 my-4">
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>1.</span> Preview</div>
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>2.</span> Learn</div>
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>3.</span> Reorganize & Review</div>
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>4.</span> Practice Retrieval</div>
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>5.</span> Self-Assess</div>
+            </div>
+        </article>
+
+        <!-- Quest 4 -->
+        <article class="quest-card p-5 sm:p-6 mb-6" id="quest-4">
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
+                <div>
+                    <span class="inline-block pixel-font text-[10px] bg-[#b967ff] text-[#0d0415] font-bold px-2.5 py-1 mb-2">
+                        STAGE 04 • AI CO-PILOT (+100 XP)
+                    </span>
+                    <h3 class="pixel-font text-sm sm:text-base text-white leading-relaxed" style="text-shadow: 0 0 8px #b967ff;">
+                        AI-Assisted Learning & Literacy
+                    </h3>
+                    <div class="text-xs sm:text-sm text-[#ff71ce] italic mt-1">
+                        OECD Digital Education Outlook 2026 & Stanford Teaching Commons
+                    </div>
+                </div>
+                <button type="button" class="quest-check-btn px-3.5 py-2.5 self-start" onclick="toggleQuest('quest-4')">
+                    [ ] COMPLETE
+                </button>
+            </div>
+            <p class="text-sm text-[#f8e8ff] mb-3">
+                Gamitin ang AI nang tama para palakasin ang pag-iisip mo at hindi para tapusin ang trabaho ng utak mo:
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 my-4">
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>🤖</span> Personalized Tutor</div>
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>📝</span> AI Practice Questions</div>
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>🔍</span> Feedback & Error Analysis</div>
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>📚</span> AI-Assisted Research</div>
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>⚠️</span> Hallucination Detection</div>
+                <div class="cyber-pill px-3 py-2 text-sm flex items-center gap-2"><span>🧠</span> Avoid Cognitive Offloading</div>
+            </div>
+            <div class="warning-box p-3.5 text-xs sm:text-sm mt-4">
+                <strong>⚠️ OECD CRITICAL WARNING:</strong> Puwedeng mapaganda ng AI ang output mo nang hindi naman napapabuti ang actual learning mo. Kaya dapat <strong class="text-white">AI ang tumulong sa pag-iisip mo, hindi ang pumalit dito.</strong>
+            </div>
+            <a href="https://teachingcommons.stanford.edu/teaching-guides/artificial-intelligence-teaching-guide/understanding-ai-literacy" target="_blank" rel="noopener noreferrer" class="resource-link inline-block text-xs sm:text-sm mt-3">
+                ⚡ Companion: Stanford Understanding AI Literacy →
+            </a>
+        </article>
+
+        <!-- Section 2: Elite Learning Loop -->
+        <div class="flex items-center gap-3 mt-12 mb-6">
+            <h2 class="pixel-font text-sm sm:text-lg text-[#ff71ce]" style="text-shadow: 0 0 10px #ff2a85;">
+                🔄 DEFAULT WORKFLOW: ELITE LEARNING LOOP
+            </h2>
+            <div class="flex-grow h-[3px]" style="background: linear-gradient(90deg, #ff2a85, transparent);"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="loop-step p-4">
+                <span class="step-num px-2 py-1 inline-block mb-2.5">STEP 01</span>
+                <h4 class="text-sm font-bold text-[#b967ff] uppercase mb-1">Define the Target</h4>
+                <p class="text-xs sm:text-sm text-[#c8a2e0]">Ano ang specific capability na gusto mong ma-develop?</p>
+            </div>
+            <div class="loop-step p-4">
+                <span class="step-num px-2 py-1 inline-block mb-2.5">STEP 02</span>
+                <h4 class="text-sm font-bold text-[#b967ff] uppercase mb-1">Identify Prerequisites</h4>
+                <p class="text-xs sm:text-sm text-[#c8a2e0]">Ano ang kailangan mong malaman bago aralin ang topic?</p>
+            </div>
+            <div class="loop-step p-4">
+                <span class="step-num px-2 py-1 inline-block mb-2.5">STEP 03</span>
+                <h4 class="text-sm font-bold text-[#b967ff] uppercase mb-1">Learn</h4>
+                <p class="text-xs sm:text-sm text-[#c8a2e0]">Gumamit ng textbook, lecture, documentation, o reliable resource.</p>
+            </div>
+            <div class="loop-step p-4">
+                <span class="step-num px-2 py-1 inline-block mb-2.5">STEP 04</span>
+                <h4 class="text-sm font-bold text-[#b967ff] uppercase mb-1">Retrieve</h4>
+                <p class="text-xs sm:text-sm text-[#c8a2e0]">Isara ang materials at subukang ipaliwanag mula sa memory.</p>
+            </div>
+            <div class="loop-step p-4">
+                <span class="step-num px-2 py-1 inline-block mb-2.5">STEP 05</span>
+                <h4 class="text-sm font-bold text-[#b967ff] uppercase mb-1">Practice</h4>
+                <p class="text-xs sm:text-sm text-[#c8a2e0]">Sagutan ang problems at gumawa ng practical exercises.</p>
+            </div>
+            <div class="loop-step p-4">
+                <span class="step-num px-2 py-1 inline-block mb-2.5">STEP 06</span>
+                <h4 class="text-sm font-bold text-[#b967ff] uppercase mb-1">AI for Feedback</h4>
+                <p class="text-xs sm:text-sm text-[#c8a2e0]">Ipa-check ang <strong class="text-white">reasoning mo</strong>, hindi lang ang final answer.</p>
+            </div>
+            <div class="loop-step p-4 sm:col-span-2 lg:col-span-3">
+                <span class="step-num px-2 py-1 inline-block mb-2.5">STEP 07</span>
+                <h4 class="text-sm font-bold text-[#b967ff] uppercase mb-1">Review & Measure</h4>
+                <p class="text-xs sm:text-sm text-[#c8a2e0]">Balikan ang concepts at subukan kung kaya mo pa ring gawin independently.</p>
+            </div>
+        </div>
+
+        <!-- Section 3: Mastery Measurement Table -->
+        <div class="flex items-center gap-3 mt-12 mb-4">
+            <h2 class="pixel-font text-sm sm:text-lg text-[#ff71ce]" style="text-shadow: 0 0 10px #ff2a85;">
+                📊 STATS CHECK: HOW TO MEASURE MASTERY
+            </h2>
+            <div class="flex-grow h-[3px]" style="background: linear-gradient(90deg, #ff2a85, transparent);"></div>
+        </div>
+        <p class="text-xs sm:text-sm text-[#c8a2e0] mb-4">
+            Hindi <em class="text-white">hours studied</em> ang pangunahing metric mo. Ito ang tunay na scoreboard:
+        </p>
+
+        <div class="cyber-table-wrap overflow-x-auto">
+            <table class="w-full border-collapse text-left">
+                <thead>
+                    <tr>
+                        <th class="p-3.5 sm:p-4">METRIC</th>
+                        <th class="p-3.5 sm:p-4">PAANO SUKATIN</th>
+                    </tr>
+                </thead>
+                <tbody class="text-xs sm:text-sm">
+                    <tr>
+                        <td class="p-3.5 sm:p-4">Understanding</td>
+                        <td class="p-3.5 sm:p-4">Kaya mo bang ipaliwanag?</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3.5 sm:p-4">Retention</td>
+                        <td class="p-3.5 sm:p-4">Kaya mo bang maalala pagkatapos ng ilang araw?</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3.5 sm:p-4">Application</td>
+                        <td class="p-3.5 sm:p-4">Kaya mo bang gamitin sa bagong problem?</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3.5 sm:p-4">Independence</td>
+                        <td class="p-3.5 sm:p-4">Kaya mo bang gawin nang walang AI?</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3.5 sm:p-4">Transfer</td>
+                        <td class="p-3.5 sm:p-4">Kaya mo bang gamitin sa ibang context?</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Section 4: Final Recommendation -->
+        <section class="boss-box p-6 sm:p-8 mt-11 text-center">
+            <h2 class="pixel-font text-sm sm:text-lg text-white mb-4" style="text-shadow: 0 0 12px #ff2a85;">
+                💖 FINAL RECOMMENDATION: START HERE
+            </h2>
+            <p class="text-xs sm:text-sm text-[#f8e8ff] max-w-2xl mx-auto">
+                Hindi kita bibigyan ng 30 videos para hindi maulit ang pagkolekta ng resources nang hindi nagsisimula. Ito muna ang tatlong pangunahing resources, tapos aralin ang OECD AI report:
+            </p>
+            <ul class="roadmap-list max-w-xl mx-auto my-5 text-left space-y-2.5 text-xs sm:text-sm">
+                <li class="p-3 flex items-center gap-3"><span>01</span> Teaching the Science of Learning.</li>
+                <li class="p-3 flex items-center gap-3"><span>02</span> Science of Effective Learning with Spacing and Retrieval Practice.</li>
+                <li class="p-3 flex items-center gap-3"><span>03</span> The Study Cycle.</li>
+                <li class="p-3 flex items-center gap-3"><span>04</span> OECD Digital Education Outlook 2026 (AI Education Report).</li>
+            </ul>
+            <p class="text-xs sm:text-sm text-[#c8a2e0] max-w-2xl mx-auto my-4">
+                Walang scientifically established na secret technique para maging 10x faster learner. Ang tunay na mastery ay nakikita sa retention, problem-solving, at independent performance.
+            </p>
+            <div class="mantra mt-6">
+                LEBRON-LEVEL AMBITION.<br>
+                RESEARCH-LEVEL STANDARDS.<br>
+                ACTUAL EXECUTION. 🔥
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // --- QUEST COMPLETION & XP HUD SYSTEM ---
+        const questIds = ['quest-1', 'quest-2', 'quest-3', 'quest-4'];
+        const STORAGE_KEY = 'eliteLearningCurriculumXP_v1';
+
+        function readSavedQuests() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (err) {
+                return {};
+            }
+        }
+
+        function writeSavedQuests(data) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (err) {
+                // Fallback if storage is restricted
+            }
+        }
+
+        function applyQuestCardState(id, isCompleted) {
+            const card = document.getElementById(id);
+            if (!card) return;
+            const btn = card.querySelector('.quest-check-btn');
+            if (isCompleted) {
+                card.classList.add('completed');
+                if (btn) btn.textContent = '[✔] CLEARED!';
+            } else {
+                card.classList.remove('completed');
+                if (btn) btn.textContent = '[ ] COMPLETE';
+            }
+        }
+
+        function updateHudDisplay() {
+            const saved = readSavedQuests();
+            const clearedCount = questIds.filter((id) => Boolean(saved[id])).length;
+            const totalXp = clearedCount * 100;
+            const maxXp = questIds.length * 100;
+            const pct = (totalXp / maxXp) * 100;
+
+            const barEl = document.getElementById('xp-bar');
+            const xpEl = document.getElementById('xp-text');
+            const rankEl = document.getElementById('rank-text');
+
+            if (barEl) barEl.style.width = `${pct}%`;
+            if (xpEl) xpEl.textContent = `${totalXp} / ${maxXp} XP`;
+
+            const ranks = [
+                'RANK: ROOKIE SCHOLAR',
+                'RANK: COGNITIVE APPRENTICE',
+                'RANK: MEMORY STRATEGIST',
+                'RANK: SCIENCE PRACTITIONER',
+                'RANK: LEBRON OF LEARNING 👑'
+            ];
+            if (rankEl) rankEl.textContent = ranks[clearedCount] || ranks[0];
+        }
+
+        function toggleQuest(id) {
+            const saved = readSavedQuests();
+            const nextState = !Boolean(saved[id]);
+            saved[id] = nextState;
+            writeSavedQuests(saved);
+            applyQuestCardState(id, nextState);
+            updateHudDisplay();
+        }
+
+        // --- ANIMATED PINK & VIOLET CYBERPUNK CANVAS ---
+        const canvas = document.getElementById('cyber-canvas');
+        const ctx = canvas.getContext('2d');
+        let canvasW = 0;
+        let canvasH = 0;
+        let gridScroll = 0;
+
+        const pixelColors = ['#ff2a85', '#ff71ce', '#b967ff', '#d580ff', '#ff4da6'];
+        const pixels = [];
+
+        function initPixels() {
+            pixels.length = 0;
+            const count = Math.min(80, Math.max(35, Math.floor((canvasW * canvasH) / 18000)));
+            for (let i = 0; i < count; i++) {
+                pixels.push({
+                    x: Math.random() * canvasW,
+                    y: Math.random() * canvasH,
+                    size: (Math.floor(Math.random() * 3) + 2) * 2,
+                    vy: -(Math.random() * 0.55 + 0.2),
+                    vx: (Math.random() - 0.5) * 0.35,
+                    color: pixelColors[Math.floor(Math.random() * pixelColors.length)],
+                    alpha: Math.random() * 0.65 + 0.3
+                });
+            }
+        }
+
+        function resizeCanvas() {
+            canvasW = canvas.width = window.innerWidth;
+            canvasH = canvas.height = window.innerHeight;
+            initPixels();
+        }
+
+        function renderCyberBackground() {
+            ctx.fillStyle = '#0d0415';
+            ctx.fillRect(0, 0, canvasW, canvasH);
+
+            const horizonY = canvasH * 0.62;
+            const centerX = canvasW / 2;
+
+            // Ambient pink & violet glow near horizon
+            const glow = ctx.createRadialGradient(centerX, horizonY, 15, centerX, horizonY, Math.max(canvasW, canvasH) * 0.58);
+            glow.addColorStop(0, 'rgba(255, 42, 133, 0.24)');
+            glow.addColorStop(0.5, 'rgba(185, 103, 255, 0.12)');
+            glow.addColorStop(1, 'rgba(13, 4, 21, 0)');
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 0, canvasW, canvasH);
+
+            // Perspective synthwave grid lines
+            ctx.strokeStyle = 'rgba(255, 113, 206, 0.2)';
+            ctx.lineWidth = 1.4;
+
+            for (let col = -14; col <= 14; col++) {
+                ctx.beginPath();
+                ctx.moveTo(centerX + col * 36, horizonY);
+                ctx.lineTo(centerX + col * 165, canvasH);
+                ctx.stroke();
+            }
+
+            gridScroll = (gridScroll + 0.55) % 28;
+            ctx.strokeStyle = 'rgba(185, 103, 255, 0.22)';
+            for (let row = horizonY; row < canvasH; row += 24) {
+                const depthRatio = (row - horizonY) / Math.max(1, canvasH - horizonY);
+                const yPos = row + gridScroll * (0.4 + depthRatio * 0.8);
+                if (yPos < canvasH) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, yPos);
+                    ctx.lineTo(canvasW, yPos);
+                    ctx.stroke();
+                }
+            }
+
+            // Floating glowing pixel particles
+            for (let i = 0; i < pixels.length; i++) {
+                const p = pixels[i];
+                p.y += p.vy;
+                p.x += p.vx;
+
+                if (p.y < -12) {
+                    p.y = canvasH + 12;
+                    p.x = Math.random() * canvasW;
+                }
+                if (p.x < -12) p.x = canvasW + 12;
+                if (p.x > canvasW + 12) p.x = -12;
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = p.color;
+                ctx.fillRect(Math.floor(p.x), Math.floor(p.y), p.size, p.size);
+                ctx.restore();
+            }
+
+            requestAnimationFrame(renderCyberBackground);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('DOMContentLoaded', () => {
+            const saved = readSavedQuests();
+            questIds.forEach((id) => applyQuestCardState(id, Boolean(saved[id])));
+            updateHudDisplay();
+            resizeCanvas();
+            renderCyberBackground();
+        });
+    </script>
+</body>
+</html>
